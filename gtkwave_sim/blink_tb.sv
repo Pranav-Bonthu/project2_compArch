@@ -10,7 +10,7 @@
 `include "fsm.sv"
 `include "cpu.sv"
 
-// Runs the LED blink program (../assembly.text -> blink0-3.txt) on the CPU.
+// Runs the LED blink program (blink.s -> blink0-3.txt) on the CPU.
 // Run from this folder:
 //   iverilog -g2012 -I .. -o blink_tb.vvp blink_tb.sv
 //   vvp blink_tb.vvp
@@ -47,7 +47,7 @@ module blink_tb;
         $dumpvars(0, u_cpu.u_mem.millis);
         repeat (16) @(posedge clk);
         reset = 0;
-        #1600ms;    // 1.6 s: red -> green -> blue -> red
+        #3200ms;    // 3.2 s: red -> yellow -> green -> cyan -> blue -> magenta -> red
         $finish;
     end
 
