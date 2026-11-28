@@ -95,7 +95,7 @@ module cpu #(
         if (alu_out_write) alu_out <= alu_result;
 
     fsm u_fsm (
-        .clk, .reset, .op, .funct3, .funct7_5(instr[30]),
+        .clk, .reset, .op, .funct3, .funct7_5(instr[30]), .mem_done(mem_done),
         .ir_write(ir_write), .alu_out_write(alu_out_write), .reg_write(reg_write), .pc_write(pc_write),
         .alu_src_b(alu_src_b), .alu_control(alu_control), .alu_src_a(alu_src_a), 
         .branch_en(branch_en), .jump_en(jump_en), .state_out(state_out)
@@ -109,12 +109,6 @@ module cpu #(
         endcase
     end
 
-    always_comb begin
-        if (jump_en ? link_addr : ls_result)
-            writeback_data = link_addr;
-        else
-            writeback_data = alu_out;
-    end
     
     //Jump module
     branch_jump u_branch_jump (

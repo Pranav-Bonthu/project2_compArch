@@ -1,0 +1,11 @@
+[dumpfile] "blink.vcd"
+[timestart] 0
+@28
+blink_tb.red
+blink_tb.green
+blink_tb.blue
+blink_tb.led
+@22
+blink_tb.u_cpu.u_mem.leds[31:0]
+@24
+blink_tb.u_cpu.u_mem.millis[31:0]

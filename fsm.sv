@@ -113,7 +113,10 @@ module fsm (
             end
             
             S_EXECUTE:
-                next_state = is_mem ? S_MEM : S_WRITEBACK;
+                if (is_mem)
+                    next_state = S_MEM;
+                else
+                    next_state = S_WRITEBACK;
             
             S_WRITEBACK:  
                 next_state = S_FETCH;
@@ -125,7 +128,10 @@ module fsm (
                 next_state = S_FETCH;
 
             S_MEM:     
-                next_state = mem_done ? S_FETCH : S_MEM;
+                if (mem_done)
+                    next_state = S_FETCH;
+                else
+                    next_state = S_MEM;
             
             default:      
                 next_state = S_FETCH;

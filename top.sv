@@ -27,7 +27,7 @@ module top (
     logic led, red, green, blue;
 
     // instantiate the CPU
-    cpu #(.IMEM_INIT("rv32i_test")) u_cpu (.clk, .reset, .led, .red, .green, .blue);
+    cpu #(.IMEM_INIT("rv32i_tests/rv32i_test")) u_cpu (.clk, .reset, .led, .red, .green, .blue);
 
     assign LED   = ~led;
     assign RGB_R = ~red;
