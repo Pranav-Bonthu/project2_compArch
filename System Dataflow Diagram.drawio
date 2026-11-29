@@ -16,11 +16,11 @@
           <mxGeometry height="160" width="120" x="18" y="680" as="geometry" />
         </mxCell>
         <mxCell id="IcP817M8OS0ysodfU18I-58" edge="1" parent="1" source="qTNB6iue-zJn9pJPZVS9-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IcP817M8OS0ysodfU18I-36" value="dmem_data_out">
-          <mxGeometry relative="1" x="-0.3704" as="geometry">
+          <mxGeometry relative="1" x="0.4716" y="1" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="IcP817M8OS0ysodfU18I-59" edge="1" parent="1" source="qTNB6iue-zJn9pJPZVS9-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="qTNB6iue-zJn9pJPZVS9-13" value="d_mem address">
+        <mxCell id="IcP817M8OS0ysodfU18I-59" edge="1" parent="1" source="qTNB6iue-zJn9pJPZVS9-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="qTNB6iue-zJn9pJPZVS9-13" value="dmem address">
           <mxGeometry relative="1" x="-0.0165" as="geometry">
             <Array as="points">
               <mxPoint x="306" y="660" />
@@ -41,6 +41,15 @@
         </mxCell>
         <mxCell id="IcP817M8OS0ysodfU18I-63" edge="1" parent="1" source="qTNB6iue-zJn9pJPZVS9-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IcP817M8OS0ysodfU18I-23" value="op,func3">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IcP817M8OS0ysodfU18I-66" edge="1" parent="1" source="qTNB6iue-zJn9pJPZVS9-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=1;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IcP817M8OS0ysodfU18I-36" value="op, func3">
+          <mxGeometry relative="1" x="0.5848" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="404.7" y="800" />
+              <mxPoint x="404.7" y="930" />
+            </Array>
+          </mxGeometry>
         </mxCell>
         <mxCell id="qTNB6iue-zJn9pJPZVS9-4" parent="1" style="whiteSpace=wrap;html=1;textShadow=0;fillColor=light-dark(#FFFFFF,#000000);strokeColor=light-dark(#000000,#FFFFFF);strokeWidth=1;fontColor=light-dark(#000000,#EDEDED);fillStyle=solid;shadow=1;" value="Instruction Reg&lt;div&gt;(instruction_reg.sv)&lt;/div&gt;" vertex="1">
           <mxGeometry height="160" width="120" x="483" y="680" as="geometry" />
@@ -237,7 +246,9 @@
           <mxGeometry height="160" width="120" x="1726" y="770" as="geometry" />
         </mxCell>
         <mxCell id="IcP817M8OS0ysodfU18I-37" edge="1" parent="1" source="IcP817M8OS0ysodfU18I-36" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;startArrow=none;startFill=0;endArrow=classic;endFill=1;" target="qTNB6iue-zJn9pJPZVS9-2" value="dmem_wren">
-          <mxGeometry relative="1" as="geometry" />
+          <mxGeometry relative="1" x="0.3142" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="IcP817M8OS0ysodfU18I-45" edge="1" parent="1" source="IcP817M8OS0ysodfU18I-36" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="qTNB6iue-zJn9pJPZVS9-2">
           <mxGeometry relative="1" as="geometry">
