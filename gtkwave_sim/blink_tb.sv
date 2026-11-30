@@ -1,3 +1,7 @@
+// commands to run gtkwave
+// iverilog -g2012 -I .. -o blink_tb.vvp blink_tb.sv
+// vvp blink_tb.vvp
+// gtkwave blink.vcd blink.gtkw
 `timescale 1ns/1ps
 `include "memory.sv"
 `include "alu.sv"
@@ -10,11 +14,6 @@
 `include "fsm.sv"
 `include "cpu.sv"
 
-// Runs the LED blink program (blink.s -> blink0-3.txt) on the CPU.
-// Run from this folder:
-//   iverilog -g2012 -I .. -o blink_tb.vvp blink_tb.sv
-//   vvp blink_tb.vvp
-//   gtkwave blink.vcd blink.gtkw
 module blink_tb;
 
     logic clk = 0;
@@ -33,12 +32,12 @@ module blink_tb;
         .blue   (blue)
     );
 
-    // 12 MHz clock, same as the iceBlinkPico
+    // 12 MHz clock
     always #41.667 clk = ~clk;
 
     initial begin
         $dumpfile("blink.vcd");
-        // only dump the LED outputs and the ms timer so the file stays small
+        // only LED signals, keeps the file small
         $dumpvars(0, red);
         $dumpvars(0, green);
         $dumpvars(0, blue);
@@ -47,7 +46,7 @@ module blink_tb;
         $dumpvars(0, u_cpu.u_mem.millis);
         repeat (16) @(posedge clk);
         reset = 0;
-        #3200ms;    // 3.2 s: red -> yellow -> green -> cyan -> blue -> magenta -> red
+        #3200ms;    // 1 cycle
         $finish;
     end
 
