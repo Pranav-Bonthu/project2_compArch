@@ -1,22 +1,9 @@
-// Load/store unit for the multicycle RV32I CPU (lb, lh, lw, lbu, lhu, sb, sh, sw).
-// memory.sv already does byte/halfword selection and sign extension from funct3,
-// so this module only sequences the access and selects the register write-back data.
-//
-// Timing (memory.sv reads take one clock):
-//   load:  S_EXECUTE (alu_out <= rs1 + imm) -> LS_READ (address on bus) -> LS_WB (rd <= loaded data)
-//   store: S_EXECUTE (alu_out <= rs1 + imm) -> LS_WRITE (mem[alu_out] <= rs2)
-//
-// Hookup:
-//   cpu.sv: memory .funct3(funct3), .dmem_wren(dmem_wren), .dmem_address(alu_out),
-//           .dmem_data_in(rd2), .dmem_data_out(dmem_data_out);
-//           register file .wd3(result), .we3(reg_write | ls_reg_write);
-//           PC advances on (pc_write | mem_done).
-//   fsm.sv: loads/stores go S_DECODE -> S_EXECUTE -> a wait state that returns to S_FETCH when mem_done.
+// Load/store unit for all RV32I loads and stores
 
 module load_store (
     input  logic        clk,
     input  logic        reset,
-    input  logic        start,          // Start signal from FSM, connect to alu_out_write (high only in S_EXECUTE)
+    input  logic        start,          // From alu_out_write, high in S_EXECUTE
     input  logic [6:0]  op,             // Instruction opcode
     input  logic [31:0] alu_out,        // Memory address from ALU
     input  logic [31:0] dmem_data_out,  // Data from memory.sv
@@ -24,8 +11,8 @@ module load_store (
     // Control signals for data memory and register file
     output logic        dmem_wren,      // To memory.sv
     output logic        ls_reg_write,   // Write loaded data to rd
-    output logic        mem_done,       // Access finished: advance PC, return to fetch
-    output logic [31:0] result          // To register file wd3
+    output logic        mem_done,       // Access done, go back to fetch
+    output logic [31:0] result          // Load data or alu_out
 );
 
     // Load/store opcodes
@@ -35,9 +22,9 @@ module load_store (
     // Load/store states
     typedef enum logic [1:0] {
         LS_IDLE  = 2'd0,                // Wait for load/store instruction
-        LS_READ  = 2'd1,                // Read data from memory, alu_out drives data memory address
-        LS_WB    = 2'd2,                // Write loaded data (rd) to register file, dmem_data_out valid
-        LS_WRITE = 2'd3                 // Write register data (rs2) to memory
+        LS_READ  = 2'd1,                // Send address to data memory
+        LS_WB    = 2'd2,                // Data ready, write to rd
+        LS_WRITE = 2'd3                 // Write rs2 to memory
     } ls_state_t;
 
     ls_state_t ls_state;

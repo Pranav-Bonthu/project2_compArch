@@ -16,7 +16,7 @@ loop:
 red_hold:
     lw t1, -8(zero)         # time current
     sub t2, t1, t0          # subtract
-    bltu t2, s4, red_hold   # wait until 500 ms passed
+    bltu t2, s4, red_hold   # wait 500 ms
 
     # YELLOW LED
     sw s5, 0(s0)

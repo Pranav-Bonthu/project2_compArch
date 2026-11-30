@@ -37,7 +37,7 @@ module blink_tb;
 
     initial begin
         $dumpfile("blink.vcd");
-        // only LED signals, keeps the file small
+        // LED signals and timer only
         $dumpvars(0, red);
         $dumpvars(0, green);
         $dumpvars(0, blue);
