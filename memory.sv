@@ -4,8 +4,8 @@
 // 32-bit address space.
 //
 // Data memory spans addresses 0x00000000 to 0x00000FFF and can be written to 
-// or read from in words (4 bytes), half words (two bytes), or signle bytes. 
-// Word access are aligned to four-byte boundaries. Half-word accesses are 
+// or read from in words (4 bytes), half words (two bytes), or single bytes. 
+// Word accesses are aligned to four-byte boundaries. Half-word accesses are 
 // aligned to two-byte boundaries. Half-word and single-byte reads can either 
 // be signed or unsigned. With the exception of the addresses associated with
 // the memory-mapped peripherals, reads from addresses outside of the data 
@@ -29,20 +29,22 @@ module memory #(
     parameter CLK_FREQ = 12000000
 )(
     input logic     clk, 
-    input logic     [2:0] funct3, 
-    input logic     dmem_wren, 
-    input logic     [31:0] dmem_address, 
-    input logic     [31:0] dmem_data_in, 
-    input logic     [31:0] imem_address, 
-    output logic    [31:0] imem_data_out, 
-    output logic    [31:0] dmem_data_out, 
+    input logic     [2:0] funct3,           // Memory access size and sign
+    input logic     dmem_wren,              // Write to data memory
+    input logic     [31:0] dmem_address,    // Data memory address
+    input logic     [31:0] dmem_data_in,    // Data written to memory
+    input logic     [31:0] imem_address,    // Instruction address
+
     output logic    reset, 
+    output logic    [31:0] imem_data_out,   // Instruction read from instruction memory
+    output logic    [31:0] dmem_data_out,   // Data read from data memory
     output logic    led,                    // Active-high PWM output for user LED
     output logic    red,                    // Active-high PWM output for red LED
     output logic    green,                  // Active-high PWM output for green LED
     output logic    blue                    // Active-high PWM output for blue LED
 );
 
+    // Timing
     localparam TICKS_PER_MILLISECOND = CLK_FREQ / 1000;
     localparam TICKS_PER_MICROSECOND = CLK_FREQ / 1000000;
 
@@ -160,7 +162,7 @@ module memory #(
     // Handle instruction memory reads
     assign imem_data_out = (imem_address[31:12] == 20'd1) ? { imem_data_out3, imem_data_out2, imem_data_out1, imem_data_out0 } : 32'd0;
 
-    // Instaniate data memory arrays
+    // Instantiate data memory arrays
     memory_array #(
         .INIT_FILE      ((DMEM_INIT_FILE_PREFIX != "") ? { DMEM_INIT_FILE_PREFIX, "0.txt" } : "")
     ) dmem0 (
@@ -421,6 +423,7 @@ module memory #(
         end
     end
 
+    // Continuously drive reset high
     assign reset = 1'b1;
 
 endmodule

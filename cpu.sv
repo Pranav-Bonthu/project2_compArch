@@ -1,3 +1,5 @@
+// Top-level control unit connecting all modules. 
+
 module cpu #(
     parameter IMEM_INIT = ""
 )(
@@ -5,34 +7,45 @@ module cpu #(
     input  logic reset,          
     output logic led, red, green, blue
 );
+    // Memory control signals and load/store
     logic        dmem_wren, ls_reg_write, mem_done;
     logic [31:0] dmem_data_out, ls_result;
+
+    // Program counter and ALU outputs
     logic [31:0] pc, alu_out, alu_result;
+
+    // Instruction memory data
     logic [31:0] instr, imm_ext, imem_data_out;
+
+    // Immediate generator and instruction fields
     logic [2:0]  imm_src;
     logic [31:0] rd1, rd2, src_b;
     logic [6:0]  op, funct7;
     logic [4:0]  rd, rs1, rs2;
     logic [2:0]  funct3;
 
+    // Control signals from FSM
     logic        ir_write, alu_out_write, reg_write, pc_write, alu_src_b;
     logic [3:0]  alu_control;   
     logic [2:0]  state_out;
     logic [1:0]  alu_src_a;
     logic [31:0] src_a;
 
-    // PC
+    // Next PC value
     logic [31:0] pc_next;
-    //branches and jumps
+
+    // Branches and jumps
     logic [31:0] writeback_data;
     logic [31:0] link_addr;
     logic branch_taken;
     logic branch_en, jump_en;
 
+    // Comparison flags from ALU
     logic alu_eq;
     logic alu_lt;
     logic alu_ltu;
 
+    // PC module
     program_counter u_pc (
         .clk(clk),
         .reset(reset),
@@ -41,7 +54,7 @@ module cpu #(
         .pc(pc)
     );
 
-    // Memory 
+    // Memory module
     memory #(
         .IMEM_INIT_FILE_PREFIX(IMEM_INIT)
     ) u_mem (
@@ -57,11 +70,13 @@ module cpu #(
         .led(led), .red(red), .green(green), .blue(blue)
     );
 
+    // Instruction Register module
     instruction_reg u_ir (
         .clk, .reset, .ir_write, .instr_in(imem_data_out),
         .instr, .op, .rd, .funct3, .rs1, .rs2, .funct7
     );
 
+    // Immediate Generator module
     immediate_generator u_imm (
         .instr(instr), .imm_src(imm_src), .imm_ext(imm_ext)
     );
@@ -78,6 +93,7 @@ module cpu #(
         endcase
     end
 
+    // Register File module
     register_file u_rf (
         .clk,
         .a1(rs1), .a2(rs2),
@@ -85,15 +101,17 @@ module cpu #(
         .rd1(rd1), .rd2(rd2)
     );
 
-    assign src_b = alu_src_b ? imm_ext : rd2;
+    // ALU module
     alu u_alu (
         .src_a(src_a), .src_b(src_b), .alu_control(alu_control),
         .alu_result(alu_result), .eq(alu_eq), .lt(alu_lt), .ltu(alu_ltu)
     );
 
+    // Store ALU result
     always_ff @(posedge clk)
         if (alu_out_write) alu_out <= alu_result;
 
+    // FSM module
     fsm u_fsm (
         .clk, .reset, .op, .funct3, .funct7_5(instr[30]), .mem_done(mem_done),
         .ir_write(ir_write), .alu_out_write(alu_out_write), .reg_write(reg_write), .pc_write(pc_write),
@@ -101,6 +119,7 @@ module cpu #(
         .branch_en(branch_en), .jump_en(jump_en), .state_out(state_out)
     );
 
+    // Select first ALU operand
     always_comb begin
         case (alu_src_a)
             2'd1:    src_a = pc;
@@ -109,8 +128,10 @@ module cpu #(
         endcase
     end
 
+    // Select second ALU operand
+    assign src_b = alu_src_b ? imm_ext : rd2;
     
-    //Jump module
+    // Branch/Jump module
     branch_jump u_branch_jump (
         .pc(pc),
         .rs1(rd1),
@@ -128,7 +149,7 @@ module cpu #(
         .branch_taken(branch_taken)
     );
 
-    // load store module
+    // Load/Store module
     load_store u_ls (
         .clk, .reset,
         .start(alu_out_write), .op, .alu_out,
@@ -136,6 +157,7 @@ module cpu #(
         .mem_done, .result(ls_result)
     );
 
+    // Select writeback data
     always_comb
         writeback_data = jump_en ? link_addr : ls_result;
     

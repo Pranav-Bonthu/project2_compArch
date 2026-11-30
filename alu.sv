@@ -1,4 +1,3 @@
-
 // alu_control uses the instruction's own bits: { funct7[5], funct3 }.
 // For R-type, pass { instr[30], instr[14:12] } straight in.
 // For I-type ALU ops, use { 1'b0, funct3 }, except srai which needs { instr[30], funct3 }.
@@ -14,10 +13,10 @@
 
 // Ports: two 32-bit inputs, a 4-bit operation select, the 32-bit result, and three branch flags.
 module alu (
-    input  logic [31:0] src_a, //rs1
-    input  logic [31:0] src_b, //rs2 or imm
-    input  logic [3:0]  alu_control, //operation select 
-    output logic [31:0] alu_result, //the computed thing
+    input  logic [31:0] src_a,          //rs1
+    input  logic [31:0] src_b,          //rs2 or imm
+    input  logic [3:0]  alu_control,    //operation select 
+    output logic [31:0] alu_result,     //the computed thing
     output logic        eq,
     output logic        lt,
     output logic        ltu

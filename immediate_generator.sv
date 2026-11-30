@@ -1,27 +1,31 @@
+// Takes out and expands the value from an instruction.
+
 module immediate_generator(
-    //takes out and expands the value from an instruction
-    input logic [31:0] instr, //the 32bit instruction
-    input logic [2:0] imm_src, //5 values needs 3 bits (2^3 = 8 but 2^2=4)
-    output logic [31:0] imm_ext
+    input logic [31:0] instr,   // 32-bit instruction
+    input logic [2:0] imm_src,  // 5 values needs 3 bits
+    output logic [31:0] imm_ext // Extended 32-bit immediate value
 );
 
-always_comb begin
-//I type
-case (imm_src)
-    3'b000: imm_ext = {{20{instr[31]}},instr[31:20]};
-//S-Type
-    3'b001: imm_ext = {{20{instr[31]}},{{instr[31:25]}},{instr[11:7]}};
+    // Generate immediate value based on instruction format
+    always_comb begin
+        case (imm_src)
+            // I type
+            3'b000: imm_ext = {{20{instr[31]}},instr[31:20]};
 
-//B-Type
-    3'b010: imm_ext = {{20{instr[31]}},instr[7],{instr[30:25]},{instr[11:8]},{1{1'b0}}};
+            // S-Type
+            3'b001: imm_ext = {{20{instr[31]}},{{instr[31:25]}},{instr[11:7]}};
 
-//U-type
-    3'b011: imm_ext = {instr[31:12],{{12{1'b0}}}};
+            // B-Type
+            3'b010: imm_ext = {{20{instr[31]}},instr[7],{instr[30:25]},{instr[11:8]},{1{1'b0}}};
 
-//J-Type
-    3'b100: imm_ext = {{12{instr[31]}},instr[19:12],instr[20], instr[30:21],{{1{1'b0}}}};
-//Default case
-    default: imm_ext = 32'b0;
-endcase
-end
+            // U-type
+            3'b011: imm_ext = {instr[31:12],{{12{1'b0}}}};
+
+            // J-Type
+            3'b100: imm_ext = {{12{instr[31]}},instr[19:12],instr[20], instr[30:21],{{1{1'b0}}}};
+        
+            // Default case
+            default: imm_ext = 32'b0;
+        endcase
+    end
 endmodule

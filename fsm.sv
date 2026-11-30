@@ -1,16 +1,18 @@
-// Multicycle control FSM with ADDI, LIU, AUIPC, and branch/jump
+// Multicycle control FSM for ALU, load/store, and branch/jump instructions.
+
 module fsm (
     input  logic       clk,
     input  logic       reset,        
 
-    // From instruction register
+    // Instruction fields from instruction register
     input  logic [6:0] op,
     input  logic [2:0] funct3,
     input  logic       funct7_5,
     
+    // Memory completion
     input logic mem_done,
 
-    // Control outputs
+    // Control signals for datapath
     output logic       ir_write,        
     output logic       alu_out_write,  
     output logic       reg_write,       
@@ -23,7 +25,7 @@ module fsm (
     output logic       branch_en,
     output logic       jump_en,
 
-    // Output for testbench use
+    // FSM state for testbench use
     output logic [2:0] state_out
 );
 
@@ -41,7 +43,7 @@ module fsm (
     localparam logic [1:0] SRC_A_PC   = 2'b01;
     localparam logic [1:0] SRC_A_ZERO = 2'b10;
 
-    // load and store
+    // Load and store opcodes
     localparam logic [6:0] OP_LOAD  = 7'b0000011;
     localparam logic [6:0] OP_STORE = 7'b0100011;
 
@@ -52,9 +54,9 @@ module fsm (
         S_DECODE     = 3'd2,        // read regfile, generate immediate
         S_EXECUTE    = 3'd3,        // ALU computes
         S_WRITEBACK  = 3'd4,        // write rd, advance PC
-        S_BRANCH     = 3'd5,
-        S_JUMP       = 3'd6,
-        S_MEM        = 3'd7
+        S_BRANCH     = 3'd5,        // conditional branch
+        S_JUMP       = 3'd6,        // jump instruction
+        S_MEM        = 3'd7         // memory operation complete
     } state_t;
 
     state_t state, next_state;
@@ -72,6 +74,7 @@ module fsm (
     logic writes_rd_imm;
     logic is_mem;
     
+    // Instruction type
     assign is_addi = (op == OP_IMM) &&
         (funct3 == 3'b000);
     assign is_lui = (op == OP_LUI);
@@ -85,13 +88,13 @@ module fsm (
     assign writes_rd_imm = is_alu_reg | is_alu_imm | is_lui | is_auipc;
     assign is_mem = (op == OP_LOAD) | (op == OP_STORE);
 
-    // State register
+    // FSM
     always_ff @(posedge clk) begin
         if (reset) state <= S_FETCH;
         else       state <= next_state;
     end
 
-    // Next-state logic
+    // Next FSM state logic
     always_comb begin
         next_state = state;
         case (state)
@@ -139,7 +142,7 @@ module fsm (
         endcase
     end
 
-    // Output logic (Moore FSM)
+    // Control signals for datapath 
     always_comb begin
         // Default control signals
         ir_write      = 1'b0;
@@ -195,7 +198,7 @@ module fsm (
                     alu_control = 4'b0000;
                 end
 
-                // load_store output
+                // Load/store instruction address
                 else if (is_mem) begin
                     alu_src_a   = SRC_A_RS1;
                     alu_src_b   = 1'b1;       
@@ -203,6 +206,7 @@ module fsm (
                 end
             end
             
+            // Write ALU result to destination register
             S_WRITEBACK: begin
                 reg_write = 1'b1;
                 pc_write  = 1'b1;   
@@ -225,6 +229,7 @@ module fsm (
         endcase
     end
 
+    // Output current FSM state for testbench
     assign state_out = state;
 
 endmodule

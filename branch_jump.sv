@@ -1,3 +1,5 @@
+// Determines next PC value and handles branch/jump instructions.
+
 module branch_jump(
     input logic [31:0] pc,
     input logic [31:0] rs1,
@@ -6,7 +8,7 @@ module branch_jump(
     input logic [6:0] op,
     input logic [2:0] funct3,
 
-    //Comparng output from Eleanes Alu
+    // Comparison flags from ALU
     input logic eq,
     input logic lt,
     input logic ltu,
@@ -16,29 +18,29 @@ module branch_jump(
     output logic branch_taken
 );
 
-    //opcode instr
-    localparam logic [6:0] OP_BRANCH =  7'b1100011;
-    localparam logic [6:0] OP_JAL    = 7'b1101111;
-    localparam logic [6:0] OP_JALR   = 7'b1100111;
+    // Opcodes of instruction types
+    localparam logic [6:0] OP_BRANCH =  7'b1100011; // Conditional branches
+    localparam logic [6:0] OP_JAL    = 7'b1101111;  // Unconditional PC jump
+    localparam logic [6:0] OP_JALR   = 7'b1100111;  // Unconditional register jump
 
     always_comb begin
-        //default is pc_next = pc+4
+        // Default: pc_next = pc + 4
         pc_next = pc + 32'd4;
-        //return jal and jalr address
+        // Return JAL and JALR address
         link_addr = pc + 32'd4;
 
-        //default: branch taken is false (0)
+        // Default: branch taken is false (0)
         branch_taken = 1'b0;
 
-        //if branches
+        // Conditional branches
         if (op == OP_BRANCH) begin
             case(funct3)
-                3'b000: branch_taken = eq; // BEQ
-                3'b001: branch_taken = ~eq; // BNE
-                3'b100: branch_taken = lt; // BLT
-                3'b101: branch_taken = ~lt; // BGE
-                3'b110: branch_taken = ltu; // BLTU
-                3'b111: branch_taken = ~ltu;// BGEU
+                3'b000: branch_taken = eq;      // BEQ
+                3'b001: branch_taken = ~eq;     // BNE
+                3'b100: branch_taken = lt;      // BLT
+                3'b101: branch_taken = ~lt;     // BGE
+                3'b110: branch_taken = ltu;     // BLTU
+                3'b111: branch_taken = ~ltu;    // BGEU
             
             default: branch_taken = 1'b0;
             endcase
@@ -46,11 +48,13 @@ module branch_jump(
             if(branch_taken)
                 pc_next = pc + imm_ext;
         end
-        //JAL jump
+
+        // Unconditional PC jump (JAL)
         else if (op==OP_JAL) begin
             pc_next = pc + imm_ext;
         end
-        //JALR
+
+        // Unconditional PC jump (JALR)
         else if (op==OP_JALR) begin
             pc_next = (rs1 + imm_ext) & 32'hFFFFFFFE;
         end
