@@ -23,7 +23,7 @@ module alu_tb;
         $dumpfile("alu.vcd");
         $dumpvars(0, alu_tb);
 
-        //Test all of pranav's stuff
+        // test each operation
 
         // ADD
         src_a = 32'd10; src_b = 32'd5; alu_control = 4'b0000;
@@ -55,12 +55,12 @@ module alu_tb;
         #10;
         assert(alu_result == 32'hFFFFFFFF) else $error("XOR is bad");
 
-        // SRL (logical right shift)
+        // SRL
         src_a = 32'h80000000; src_b = 32'd1; alu_control = 4'b0101;
         #10;
         assert(alu_result == 32'h40000000) else $error("SRL is bad");
 
-        // SRA (arithmetic right shift)
+        // SRA
         src_a = 32'h80000000; src_b = 32'd1; alu_control = 4'b1101;
         #10;
         assert(alu_result == 32'hC0000000) else $error("SRA is bad");

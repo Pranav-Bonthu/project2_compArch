@@ -1,0 +1,8 @@
+# sim outputs
+*.vcd
+*.vvp
+
+# build outputs
+*.json
+*.asc
+*.bin
