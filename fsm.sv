@@ -37,6 +37,7 @@ module fsm (
     localparam logic [6:0] OP_BRANCH = 7'b1100011;
     localparam logic [6:0] OP_JAL    = 7'b1101111;
     localparam logic [6:0] OP_JALR   = 7'b1100111;
+    localparam logic [6:0] OP_FENCE  = 7'b0001111;
 
     // ALU source A selections
     localparam logic [1:0] SRC_A_RS1  = 2'b00;
@@ -111,6 +112,8 @@ module fsm (
                     next_state = S_JUMP;
                 else if (writes_rd_imm | is_mem)
                     next_state = S_EXECUTE;
+                else if (op == OP_FENCE)
+                    next_state = S_BRANCH;      // Fence is NOP --> PC + 4
                 else
                     next_state = S_FETCH;
             end
