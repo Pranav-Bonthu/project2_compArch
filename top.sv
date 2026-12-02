@@ -33,7 +33,7 @@ module top (
     logic led, red, green, blue;
 
     // Instantiate the CPU and load test program
-    cpu #(.IMEM_INIT("rv32i_tests/rv32i_test")) u_cpu (
+    cpu #(.IMEM_INIT("gtkwave_sim/blink")) u_cpu (
         .clk, .reset, .led, .red, .green, .blue
     );
 
